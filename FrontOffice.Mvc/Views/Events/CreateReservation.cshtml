@@ -1,0 +1,140 @@
+﻿@model ReservationCreateDto
+@{
+    ViewData["Title"] = "Nouvelle réservation";
+    var placeDisponible = ViewBag.PlaceDisponible ?? 0;
+    var peutReserver = placeDisponible > 0;
+}
+
+<div class="page-header">
+    <a asp-action="Reservation"
+       asp-route-id="@Model.EventId"
+       class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<h2>Nouvelle réservation</h2>
+
+<div class="form-card">
+    <form method="post">
+        <div class="form-group">
+            <label asp-for="Nom" class="form-label">Nom complet *</label>
+            <input asp-for="Nom" class="form-input" 
+                   placeholder="Votre nom et prénom" required />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Email" class="form-label">Adresse email *</label>
+            <input asp-for="Email" type="email" class="form-input" 
+                   placeholder="votre@email.com" required/>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Contact" class="form-label">Numéro de téléphone *</label>
+            <input asp-for="Contact" class="form-input" 
+                   placeholder="Votre numéro de téléphone" required/>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="NombrePlace" class="form-label">Nombre de places *</label>
+            
+            @if (peutReserver)
+            {
+                <input asp-for="NombrePlace" type="number"
+                       class="form-input" 
+                       min="1" 
+                       max="@placeDisponible"
+                       value="1"
+                       placeholder="1" 
+                       required 
+                       id="nombrePlaceInput" />
+                
+                <small style="color: var(--dark-gray); margin-top: 0.5rem; display: block;">
+                    <span id="placeMessage">
+                        @placeDisponible place@(placeDisponible > 1 ? "s" : "") disponible@(placeDisponible > 1 ? "s" : "")
+                    </span>
+                </small>
+            }
+            else
+            {
+                <input type="number" class="form-input" disabled placeholder="0" />
+                <small style="color: #e74c3c; margin-top: 0.5rem; display: block;">
+                    <i class="fas fa-times-circle"></i> Désolé, il ne reste plus de places disponibles
+                </small>
+            }
+        </div>
+
+        <div class="form-actions">
+            @if (peutReserver)
+            {
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Confirmer la réservation
+                </button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-disabled" disabled>
+                    <i class="fas fa-times"></i> Événement complet
+                </button>
+            }
+
+            <a asp-action="Reservation"
+               asp-route-id="@Model.EventId"
+               class="btn btn-secondary">
+                Annuler
+            </a>
+        </div>
+    </form>
+</div>
+
+@if (peutReserver)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputPlaces = document.getElementById('nombrePlaceInput');
+            const placeMessage = document.getElementById('placeMessage');
+            const placeDisponible = @placeDisponible;
+            
+            if (inputPlaces && placeMessage) {
+                // Fonction pour mettre à jour le message
+                function updateMessage() {
+                    const value = parseInt(inputPlaces.value) || 1;
+                    const restant = placeDisponible - value;
+                    
+                    if (restant === 0) {
+                        placeMessage.innerHTML = 'Dernières places !';
+                        placeMessage.style.color = '#e74c3c';
+                    } else if (restant <= 3) {
+                        placeMessage.innerHTML = `${restant} place${restant > 1 ? 's' : ''} restante${restant > 1 ? 's' : ''}`;
+                        placeMessage.style.color = '#f39c12';
+                    } else {
+                        placeMessage.innerHTML = `${restant} place${restant > 1 ? 's' : ''} restante${restant > 1 ? 's' : ''}`;
+                        placeMessage.style.color = '#27ae60';
+                    }
+                }
+                
+                // Écouter les changements
+                inputPlaces.addEventListener('input', updateMessage);
+                
+                // Valider si l'utilisateur dépasse le maximum
+                inputPlaces.addEventListener('change', function() {
+                    const value = parseInt(this.value) || 1;
+                    
+                    if (value > placeDisponible) {
+                        this.value = placeDisponible;
+                        alert(`Maximum ${placeDisponible} place${placeDisponible > 1 ? 's' : ''} disponible${placeDisponible > 1 ? 's' : ''}`);
+                        updateMessage();
+                    }
+                    
+                    if (value < 1) {
+                        this.value = 1;
+                        updateMessage();
+                    }
+                });
+                
+                // Initialiser le message
+                updateMessage();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,58 @@
+﻿@model List<EventDto>
+@{
+    ViewData["Title"] = "Événements à venir";
+}
+
+<h2>Les évènements à venir</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="empty-state">
+        <p>Aucun événement programmé pour le moment.</p>
+        <p>Revenez bientôt pour découvrir nos prochains événements.</p>
+    </div>
+}
+else
+{
+    @foreach (var e in Model)
+    {
+        <div class="event-card">
+            <div class="event-info">
+                <h3>@e.Titre</h3>
+                <div class="event-details">
+                    <span>
+                        <i class="far fa-calendar"></i>
+                        @e.Date.ToString("dddd dd MMMM yyyy")
+                    </span>
+                    <span>
+                        <i class="far fa-clock"></i>
+                        @e.Date.ToString("HH:mm")
+                    </span>
+                    <span>
+                        <i class="fas fa-map-marker-alt"></i>
+                        @e.Lieu
+                    </span>
+                    <span>
+                        <i class="fas fa-users"></i>
+                        @e.PlaceDisponible places disponibles sur @e.Place
+                    </span>
+                </div>
+            </div>
+            <div class="event-actions">
+                <a asp-action="Reservation"
+                   asp-route-id="@e.Id"
+                   class="btn btn-secondary">
+                    <i class="fas fa-eye"></i> Voir les réservations
+                </a>
+                @if (@e.PlaceDisponible > 0)
+                {
+                <a asp-action="CreateReservation"
+                    asp-route-id="@e.Id"
+                   class="btn btn-success">
+                    <i class="fas fa-ticket-alt"></i> Réserver
+                </a>
+                }
+            </div>
+        </div>
+    }
+}

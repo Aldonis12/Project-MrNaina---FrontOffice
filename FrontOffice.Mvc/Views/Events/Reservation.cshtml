@@ -1,0 +1,77 @@
+﻿@model List<ReservationDto>
+@{
+    ViewData["Title"] = "Réservations - " + ViewBag.EventTitre;
+}
+
+<div class="page-header">
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour aux événements
+    </a>
+    @if (ViewBag.PlaceDisponible > 0)
+    {
+        <a asp-action="CreateReservation"
+        asp-route-id="@ViewBag.EventId"
+        class="btn btn-success">
+            <i class="fas fa-plus"></i> Nouvelle réservation
+        </a>
+    }
+</div>
+
+<h2>Réservations pour "@ViewBag.EventTitre"</h2>
+
+<div class="event-stats">
+    <div class="stat-item">
+        <span class="stat-label">Places totales :</span>
+        <span class="stat-value">@ViewBag.TotalPlaces</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">Places réservées :</span>
+        <span class="stat-value">@(ViewBag.TotalPlaces - ViewBag.PlaceDisponible)</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">Places disponibles :</span>
+        <span class="stat-value @(ViewBag.PlaceDisponible == 0 ? "stat-danger" : ViewBag.PlaceDisponible <= 5 ? "stat-warning" : "stat-success")">
+            @ViewBag.PlaceDisponible
+        </span>
+    </div>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="empty-state">
+        <p>Aucune réservation pour cet événement.</p>
+        <a asp-action="CreateReservation"
+           asp-route-id="@ViewBag.EventId"
+           class="btn btn-success">
+            Faire la première réservation
+        </a>
+    </div>
+}
+else
+{
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Contact</th>
+                    <th>Places réservées</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Nom</td>
+                        <td>@r.Contact</td>
+                        <td>@r.NombrePlace</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="summary">
+        <p><strong>Total des places réservées : @Model.Sum(r => r.NombrePlace)</strong></p>
+    </div>
+}
